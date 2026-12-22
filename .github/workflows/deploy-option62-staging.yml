@@ -52,6 +52,7 @@ jobs:
           node --check scripts/bind-option62-staging.mjs
           node --check scripts/apply-modern-classic-option62.mjs
           node --check www/option62-mobile-sheets.js
+          node --check www/option62-auth-recovery.js
           node --test tests/option62-builder-r2.test.mjs
           node scripts/apply-modern-classic-option62.mjs
           node scripts/bind-option62-staging.mjs
@@ -60,6 +61,8 @@ jobs:
             exit 1
           fi
           grep -q 'https://tbomfunbegslzalqfmbt.supabase.co' www/index.html
+          grep -q 'option62-auth-recovery.js' www/index.html
+          test -f www/option62-auth-recovery.js
       - name: Deploy to isolated Pages preview alias
         id: deploy
         uses: cloudflare/wrangler-action@v4
