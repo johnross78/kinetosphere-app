@@ -55,6 +55,7 @@ jobs:
           node --check www/option62-auth-recovery.js
           node --test tests/option62-builder-r2.test.mjs
           grep -q 'Add to Circuit · No Video' www/index.html
+          # Player movement progression source regression must pass before staging upload.
           node scripts/apply-modern-classic-option62.mjs
           node scripts/bind-option62-staging.mjs
           if grep -r -l 'soyauzlimhlplgunngxd' www --include='*.html' --include='*.js'; then
