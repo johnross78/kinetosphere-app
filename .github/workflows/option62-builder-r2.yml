@@ -1,0 +1,29 @@
+name: Option 6.2 Builder R2 validation
+on:
+  push:
+    branches:
+      - design/option62-builder-scroll-r2-2026-12-22
+  pull_request:
+    paths:
+      - 'www/modern-classic.css'
+      - 'www/option62-mobile-sheets.js'
+      - 'scripts/apply-modern-classic-option62.mjs'
+      - 'tests/option62-builder-r2.test.mjs'
+      - '.github/workflows/option62-builder-r2.yml'
+permissions:
+  contents: read
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate mobile sheet JavaScript and adapter syntax
+        run: |
+          node --check www/option62-mobile-sheets.js
+          node --check scripts/apply-modern-classic-option62.mjs
+      - name: Validate the real Builder source and design asset injection
+        run: node --test tests/option62-builder-r2.test.mjs
