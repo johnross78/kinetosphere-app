@@ -4533,7 +4533,7 @@ function renderPicker(){
       <div class="provider-line"><span class="badge provider-badge">Provider: ${escapeHtml(provider.name)}</span>${accessBadge}</div>
       ${visiblePurposes.length?`<div class="meta">${visiblePurposes.join(" · ")}</div>`:""}
       <div class="small-actions">
-        ${entitlement.locked?`<button class="btn secondary" type="button" disabled title="Provider entitlement required">Locked</button>`:(playable?`<button class="btn primary" data-add="${ex.id}">Add to Circuit</button>`:`<button class="btn secondary" type="button" disabled title="Provider media has not yet been recovered">Media unavailable</button>`)}
+        ${entitlement.locked?`<button class="btn secondary" type="button" disabled title="Provider entitlement required">Locked</button>`:`<button class="btn primary" type="button" data-add="${ex.id}" title="${playable ? "Add movement to circuit" : "Add movement without a video demonstration"}">${playable ? "Add to Circuit" : "Add to Circuit · No Video"}</button>`}
         <button class="btn secondary" data-details="${ex.id}">Description</button>
       </div>`;
     p.appendChild(d);

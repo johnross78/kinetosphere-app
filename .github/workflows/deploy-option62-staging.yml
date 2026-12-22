@@ -1,0 +1,81 @@
+name: Deploy Option 6.2 R2 to isolated Cloudflare staging
+on:
+  push:
+    branches:
+      - design/option62-builder-scroll-r2-2026-12-22
+    paths:
+      - '.github/workflows/deploy-option62-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: option62-r2-cloudflare-staging
+  cancel-in-progress: false
+jobs:
+  staging-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      KS_STAGING_PUBLISHABLE_KEY: sb_publishable_i0NJmRZH56KKB3EzVhGHHw__npi74Dq
+      STAGING_PAGES_PROJECT: kinetosphere-staging
+      STAGING_PREVIEW_BRANCH: option62-builder-r2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require Cloudflare credentials and verify staging Pages project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Missing CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN GitHub Actions secrets. No deployment attempted."
+            exit 1
+          fi
+          response=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$STAGING_PAGES_PROJECT")
+          [[ "$(jq -r '.success' <<< "$response")" == "true" ]]
+          [[ "$(jq -r '.result.name' <<< "$response")" == "$STAGING_PAGES_PROJECT" ]]
+          production_branch="$(jq -r '.result.production_branch' <<< "$response")"
+          if [[ "$production_branch" == "$STAGING_PREVIEW_BRANCH" ]]; then
+            echo "::error::Refusing to deploy to the Pages production branch."
+            exit 1
+          fi
+          echo "Verified dedicated staging Pages project, production branch differs from preview alias."
+      - name: Validate source and assemble staging-only application
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/bind-option62-staging.mjs
+          node --check scripts/apply-modern-classic-option62.mjs
+          node --check www/option62-mobile-sheets.js
+          node --check www/option62-auth-recovery.js
+          node --check www/option62-player-diagnostics.js
+          node --test tests/option62-builder-r2.test.mjs
+          grep -q 'Add to Circuit · No Video' www/index.html
+          # Player movement progression source regression must pass before staging upload.
+          node scripts/apply-modern-classic-option62.mjs
+          node scripts/bind-option62-staging.mjs
+          if grep -r -l 'soyauzlimhlplgunngxd' www --include='*.html' --include='*.js'; then
+            echo "::error::Production Supabase reference in staging app!"
+            exit 1
+          fi
+          grep -q 'https://tbomfunbegslzalqfmbt.supabase.co' www/index.html
+          grep -q 'option62-auth-recovery.js' www/index.html
+          test -f www/option62-auth-recovery.js
+          grep -q 'option62-player-diagnostics.js' www/index.html
+      - name: Deploy to isolated Pages preview alias
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy www --project-name=kinetosphere-staging --branch=option62-builder-r2
+      - name: Show staging URL
+        env:
+          URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        run: |
+          echo "Cloudflare staging preview: $URL"

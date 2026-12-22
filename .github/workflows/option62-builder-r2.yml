@@ -1,0 +1,52 @@
+name: Option 6.2 Builder R2 validation
+on:
+  push:
+    branches:
+      - design/option62-builder-scroll-r2-2026-12-22
+  pull_request:
+    paths:
+      - 'www/modern-classic.css'
+      - 'www/option62-mobile-sheets.js'
+      - 'scripts/apply-modern-classic-option62.mjs'
+      - 'scripts/bind-option62-staging.mjs'
+      - 'tests/option62-builder-r2.test.mjs'
+      - '.github/workflows/option62-builder-r2.yml'
+permissions:
+  contents: read
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate mobile sheet JavaScript and adapter syntax
+        run: |
+          node --check www/option62-mobile-sheets.js
+          node --check scripts/apply-modern-classic-option62.mjs
+          node --check scripts/bind-option62-staging.mjs
+      - name: Validate the real Builder source and design asset injection
+        run: node --test tests/option62-builder-r2.test.mjs
+      - name: Assemble isolated staging web candidate
+        env:
+          KS_STAGING_PUBLISHABLE_KEY: sb_publishable_i0NJmRZH56KKB3EzVhGHHw__npi74Dq
+        run: |
+          node scripts/apply-modern-classic-option62.mjs
+          node scripts/bind-option62-staging.mjs
+          if grep -r -l 'soyauzlimhlplgunngxd' www --include='*.html' --include='*.js'; then
+            echo 'Production project reference detected. Refusing staging artifact.'
+            exit 1
+          fi
+          grep -q 'https://tbomfunbegslzalqfmbt.supabase.co' www/index.html
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; const html=fs.readFileSync('www/index.html','utf8'); for(const asset of ['modern-classic.css','option62-mobile-sheets.js']) { assert.ok(html.includes(asset)); assert.ok(fs.existsSync('www/'+asset)); }"
+          cd www
+          zip -qr ../kinetosphere-option62-builder-r2-staging.zip .
+      - name: Upload staging-only web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetosphere-option62-builder-r2-staging
+          path: kinetosphere-option62-builder-r2-staging.zip
+          retention-days: 14
+          if-no-files-found: error

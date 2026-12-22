@@ -1,0 +1,26 @@
+name: Option 6.2 R2 staging browser smoke
+on:
+  push:
+    branches:
+      - design/option62-builder-scroll-r2-2026-12-22
+    paths:
+      - 'tests/option62-live-ui.mjs'
+      - '.github/workflows/option62-browser-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Test deployed staging Builder and Player in Chromium
+        run: node tests/option62-live-ui.mjs
