@@ -47,6 +47,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kinetosphere-option62-builder-r2-staging
-          path: kinetosphere-option62-builder-r2-web.zip
+          path: kinetosphere-option62-builder-r2-staging.zip
           retention-days: 14
           if-no-files-found: error
