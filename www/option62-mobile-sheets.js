@@ -79,6 +79,11 @@
       activeTrigger = trigger;
       if (!target.open) target.showModal();
     }
+    // Launching from the selected sheet navigates away from Builder.
+    // Close the modal first so its top layer cannot obscure the Player.
+    selectedPanel.querySelector('#launchCircuit')?.addEventListener('click', () => {
+      if (selectedSheet.dialog.open) selectedSheet.dialog.close();
+    }, {capture: true});
     roundsButton.addEventListener('click', () => open(roundSheet.dialog, roundsButton));
     selectedButton.addEventListener('click', () => open(selectedSheet.dialog, selectedButton));
     viewport.addEventListener('change', reconcile);
