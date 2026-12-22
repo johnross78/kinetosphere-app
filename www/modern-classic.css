@@ -32,7 +32,19 @@ input::placeholder{color:var(--ks-secondary);opacity:.85}
 #builderView .filter-hub-menu{background:var(--ks-surface);border-color:var(--ks-line);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #builderView .filter-tab{background:var(--ks-raised);color:var(--ks-ink);border-color:var(--ks-line)}
 #builderView .filter-tab.active{background:var(--ks-accent);color:var(--ks-on-accent)}
-#builderView .library-picker{gap:8px;max-height:min(65vh,680px)}
+/* R2: Keep search, randomizer and filters outside the independently scrolling library.
+   A bounded height (rather than a max-height only) prevents long result sets from
+   pushing the entire Builder down the page. Preserve existing picker ID/listeners. */
+#builderView .library-picker{
+  gap:8px;
+  height:clamp(320px,calc(100dvh - 340px),680px);
+  max-height:none;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  scroll-padding-block:12px;
+}
 #builderView .item,#builderView .circuit-item,#builderView .saved-circuit-card{border-radius:13px;border-color:var(--ks-line);background:var(--ks-raised)}
 #builderView .circuit-item{grid-template-columns:32px minmax(0,1fr) minmax(125px,.95fr) auto;gap:9px;padding:10px}
 #builderView .circuit-item>*{min-width:0}
@@ -66,7 +78,11 @@ input::placeholder{color:var(--ks-secondary);opacity:.85}
 #builderView .builder-grid{grid-template-columns:1fr!important;gap:13px}
 #builderView .builder-grid>.panel:first-child{order:0}
 #builderView .builder-grid>div:nth-child(2){order:1}
-#builderView .library-picker{max-height:52vh}
+#builderView .library-picker{
+  height:clamp(270px,46dvh,460px);
+  max-height:none;
+  overscroll-behavior-y:contain;
+}
 #builderView .circuit-item{grid-template-columns:34px minmax(0,1fr)!important;gap:10px}
 #builderView .filter-hub-menu{width:min(94vw,650px);max-height:76dvh;overflow-y:auto}
 #builderView .current-circuit-meta-row{grid-template-columns:1fr!important}
