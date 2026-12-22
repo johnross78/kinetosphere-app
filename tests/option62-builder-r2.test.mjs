@@ -100,7 +100,7 @@ test('ordinary three-exercise circuit advances from movement 2 to 3', () => {
     activeCircuit:{restBetweenSets:0},
     programFlowSide:0
   };
-  vm.runInNewContext(source + '\\nnext(); next();', context);
+  vm.runInNewContext(source + '\nnext(); next();', context);
   assert.deepEqual(screen, [1,2]);
   assert.equal(context.currentExercise,2);
 });
