@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import vmModule from 'node:vm';
 
 const html = fs.readFileSync('www/index.html', 'utf8');
 const css = fs.readFileSync('www/modern-classic.css', 'utf8');
@@ -71,3 +72,36 @@ test('recovery module uses Supabase reset link and authenticated password update
   assert.match(recovery, /auth\.signOut\(\)/);
   assert.doesNotMatch(recovery, /console\.log\s*\(/);
 });
+
+test('manual add remains enabled for exercises without playable media', () => {
+  const picker = html.slice(html.indexOf('function renderPicker(){'), html.indexOf('async function loadMediaHealthIssues'));
+  assert.match(picker, /data-add="\$\{ex\.id\}"/);
+  assert.match(picker, /Add to Circuit · No Video/);
+  assert.doesNotMatch(picker, /Provider media has not yet been recovered/);
+});
+
+test('ordinary three-exercise circuit advances from movement 2 to 3', () => {
+  const start = html.indexOf('function next(){');
+  const end = html.indexOf('function prev(){', start);
+  assert.ok(start > 0 && end > start, 'next function boundaries should exist');
+  const source = html.slice(start, end);
+  const vm = requireVm();
+  const screen = [];
+  const context = {
+    programIntroPending:false,
+    getActiveItems:() => [{id:'KS-QA-001'},{id:'KS-QA-005'},{id:'KS-QA-002'}],
+    stopTimer:()=>{},stopAllMovementVideo:()=>{},
+    activeProgramBehavior:()=>'sequence',
+    activeProgramSetCount:()=>1,
+    programCurrentSet:1,
+    currentExercise:0,
+    renderPlayer:()=>screen.push(context.currentExercise),
+    showRoundComplete:()=>{throw Error('premature round completion')},
+    activeCircuit:{restBetweenSets:0},
+    programFlowSide:0
+  };
+  vm.runInNewContext(source + '\\nnext(); next();', context);
+  assert.deepEqual(screen, [1,2]);
+  assert.equal(context.currentExercise,2);
+});
+function requireVm() { return vmModule; }
