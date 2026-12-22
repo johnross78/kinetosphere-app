@@ -30,5 +30,9 @@ html = html.replaceAll('This preview uses the live Supabase database.',
   'This preview connects to the isolated staging Supabase database.');
 if (html.includes(productionRef)) throw Error('Production project identifier still present in staging HTML.');
 if (!html.includes(stagingUrl)) throw Error('Staging project identifier missing.');
+if (!html.includes('src="option62-player-diagnostics.js"')) {
+  if (!fs.existsSync('www/option62-player-diagnostics.js')) throw Error('Missing staging QA diagnostic module.');
+  html = html.replace('</body>', '<script defer src="option62-player-diagnostics.js"></script>\n</body>');
+}
 fs.writeFileSync(target, html);
 console.log('Staging Supabase URL and publishable-key guard verified; no production project reference remains.');
