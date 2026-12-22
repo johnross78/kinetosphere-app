@@ -27,3 +27,16 @@ jobs:
           node --check scripts/apply-modern-classic-option62.mjs
       - name: Validate the real Builder source and design asset injection
         run: node --test tests/option62-builder-r2.test.mjs
+      - name: Assemble unprivileged staging web candidate
+        run: |
+          node scripts/apply-modern-classic-option62.mjs
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; const html=fs.readFileSync('www/index.html','utf8'); for(const asset of ['modern-classic.css','option62-mobile-sheets.js']) { assert.ok(html.includes(asset)); assert.ok(fs.existsSync('www/'+asset)); }"
+          cd www
+          zip -qr ../kinetosphere-option62-builder-r2-web.zip .
+      - name: Upload staging-only web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetosphere-option62-builder-r2-web
+          path: kinetosphere-option62-builder-r2-web.zip
+          retention-days: 14
+          if-no-files-found: error
