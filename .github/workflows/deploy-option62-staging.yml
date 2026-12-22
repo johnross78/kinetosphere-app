@@ -53,6 +53,7 @@ jobs:
           node --check scripts/apply-modern-classic-option62.mjs
           node --check www/option62-mobile-sheets.js
           node --check www/option62-auth-recovery.js
+          node --check www/option62-player-diagnostics.js
           node --test tests/option62-builder-r2.test.mjs
           grep -q 'Add to Circuit · No Video' www/index.html
           # Player movement progression source regression must pass before staging upload.
@@ -65,6 +66,7 @@ jobs:
           grep -q 'https://tbomfunbegslzalqfmbt.supabase.co' www/index.html
           grep -q 'option62-auth-recovery.js' www/index.html
           test -f www/option62-auth-recovery.js
+          grep -q 'option62-player-diagnostics.js' www/index.html
       - name: Deploy to isolated Pages preview alias
         id: deploy
         uses: cloudflare/wrangler-action@v4
