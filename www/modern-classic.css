@@ -92,3 +92,34 @@ input::placeholder{color:var(--ks-secondary);opacity:.85}
 .mobile-bottom-nav{background:var(--ks-surface)!important;border-top:1px solid var(--ks-line)!important;box-shadow:0 -8px 28px rgba(0,0,0,.11)}
 }
 @media(max-height:600px) and (orientation:landscape){#playerView .video-card{border-radius:15px}#playerView .info-card{padding:12px}#playerView .exercise-item{min-height:58px}}
+
+/* R2 mobile Builder: accessible bottom sheets use the existing live form/circuit nodes. */
+.ks-mobile-builder-actions{display:none}
+.ks-mobile-builder-sheet{display:none}
+@media(max-width:760px){
+  #builderView .ks-mobile-builder-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+  #builderView .ks-mobile-builder-actions[hidden]{display:none}
+  #builderView .ks-mobile-builder-actions .btn{min-height:48px;padding:11px 8px}
+  #builderView .ks-mobile-builder-sheet[open]{
+    display:flex;flex-direction:column;position:fixed;inset:auto 0 0;top:auto;
+    width:100%;max-width:none;max-height:min(89dvh,900px);margin:0;padding:0;
+    border:1px solid var(--ks-line);border-radius:20px 20px 0 0;
+    background:var(--ks-surface);color:var(--ks-ink);
+    box-shadow:0 -16px 60px rgba(0,0,0,.3);
+    padding-bottom:env(safe-area-inset-bottom)
+  }
+  #builderView .ks-mobile-builder-sheet::backdrop{background:rgba(5,17,22,.68)}
+  #builderView .ks-mobile-sheet-header{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:14px 16px;border-bottom:1px solid var(--ks-line)
+  }
+  #builderView .ks-mobile-sheet-header h2{margin:0!important}
+  #builderView .ks-mobile-sheet-body{
+    min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:15px 16px 22px
+  }
+  #builderView .ks-mobile-sheet-body>.panel{
+    padding:0;border:0;background:transparent;box-shadow:none
+  }
+  #builderView .ks-mobile-sheet-body .current-circuit-rounds-stack{width:100%;min-width:0}
+  #builderView .ks-mobile-sheet-body .rounds-rest-row{min-width:0}
+}
