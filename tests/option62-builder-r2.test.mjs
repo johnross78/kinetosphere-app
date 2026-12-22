@@ -9,6 +9,7 @@ const html = fs.readFileSync('www/index.html', 'utf8');
 const css = fs.readFileSync('www/modern-classic.css', 'utf8');
 const mobile = fs.readFileSync('www/option62-mobile-sheets.js', 'utf8');
 const adapter = fs.readFileSync('scripts/apply-modern-classic-option62.mjs', 'utf8');
+const recovery = fs.readFileSync('www/option62-auth-recovery.js', 'utf8');
 
 test('real Builder contains exactly one of each existing input and action', () => {
   for (const id of ['builderView','pickerList','pickerSearch','builderFiltersHub',
@@ -50,6 +51,7 @@ test('actual build adapter injects both linked assets once and guards repeated r
     const output = fs.readFileSync(path.join(dir,'www/index.html'),'utf8');
     assert.equal(output.split('href="modern-classic.css"').length-1, 1);
     assert.equal(output.split('src="option62-mobile-sheets.js"').length-1, 1);
+    assert.equal(output.split('src="option62-auth-recovery.js"').length-1, 1);
     assert.match(output, /ks-modern-classic-enhancements/);
     const repeated = spawnSync(process.execPath,[path.resolve('scripts/apply-modern-classic-option62.mjs')], {
       cwd: dir, encoding: 'utf8'
@@ -58,4 +60,14 @@ test('actual build adapter injects both linked assets once and guards repeated r
   } finally {
     fs.rmSync(dir,{recursive:true,force:true});
   }
+});
+
+test('recovery module uses Supabase reset link and authenticated password update', () => {
+  assert.match(recovery, /resetPasswordForEmail\(/);
+  assert.match(recovery, /redirectTo: window\.location\.origin \+ window\.location\.pathname/);
+  assert.match(recovery, /event === 'PASSWORD_RECOVERY'/);
+  assert.match(recovery, /auth\.updateUser\(\{password: password\.value\}\)/);
+  assert.match(recovery, /password\.value !== confirm\.value/);
+  assert.match(recovery, /auth\.signOut\(\)/);
+  assert.doesNotMatch(recovery, /console\.log\s*\(/);
 });
