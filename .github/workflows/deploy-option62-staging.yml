@@ -8,6 +8,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: option62-r2-cloudflare-staging
+  cancel-in-progress: false
 jobs:
   staging-only:
     runs-on: ubuntu-latest
