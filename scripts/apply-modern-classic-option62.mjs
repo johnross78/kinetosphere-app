@@ -10,7 +10,7 @@ if (!html.includes('src="option62-mobile-sheets.js"')) {
   html = html.replace('</body>', '<script defer src="option62-mobile-sheets.js"></script>\n</body>');
 }
 if (!html.includes('src="option62-auth-recovery.js"')) {
-  html = html.replace('</body>', '<script defer src="option62-auth-recovery.js"></script>\\n</body>');
+  html = html.replace('</body>', '<script defer src="option62-auth-recovery.js"></script>\n</body>');
 }
 fs.writeFileSync(target,html);
 console.log("Option 6.2 Modern Classic design layer added; no playback or provider logic altered");
